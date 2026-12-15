@@ -100,3 +100,72 @@ if (form) {
     }
   });
 }
+
+/* Particle background: slow teal points joined by faint lines, reacting gently to the mouse */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas');
+  c.id = 'particles';
+  c.setAttribute('aria-hidden', 'true');
+  document.body.prepend(c);
+  const ctx = c.getContext('2d');
+  const LINK = 130, PULL = 170;
+  let w = 0, h = 0, dpr = 1, pts = [], mouse = null, running = false;
+
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.max(24, Math.min(90, Math.round(w * h / 16000)));
+    while (pts.length < n) pts.push({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28,
+      r: Math.random() * 1.4 + .6, a: Math.random() * .45 + .25
+    });
+    pts.length = n;
+  }
+
+  function frame() {
+    if (!running) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of pts) {
+      if (mouse) {
+        const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy);
+        if (d < PULL && d > 1) { p.x += dx / d * .25; p.y += dy / d * .25; }
+      }
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
+      if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      for (let j = i + 1; j < pts.length; j++) {
+        const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < LINK) {
+          ctx.strokeStyle = 'rgba(0,199,154,' + (.16 * (1 - d / LINK)).toFixed(3) + ')';
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      if (mouse) {
+        const d = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+        if (d < PULL) {
+          ctx.strokeStyle = 'rgba(120,235,205,' + (.3 * (1 - d / PULL)).toFixed(3) + ')';
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = 'rgba(120,235,205,' + a.a + ')';
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.2832); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  function start() { if (!running && !document.hidden) { running = true; requestAnimationFrame(frame); } }
+
+  size();
+  window.addEventListener('resize', size);
+  window.addEventListener('mousemove', e => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  document.addEventListener('mouseleave', () => { mouse = null; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else start(); });
+  start();
+})();
