@@ -313,10 +313,36 @@ form.panel { border: 1px solid var(--line); border-radius: 24px; padding: 30px; 
   filter: blur(7px) brightness(1.3) saturate(2);
   transform: translate3d(calc(var(--tx, 0) * -34px), calc(var(--ty, 0) * -24px), 40px) scale(1.09);
 }
-/* A soft light that follows the pointer */
+/* A glow that follows the pointer, and a brighter copy of the picture revealed beneath it */
+.depth-light, .depth-spot { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .45s ease; }
 .depth-light {
-  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(circle 340px at calc(50% + var(--tx, 0) * 50%) calc(50% + var(--ty, 0) * 50%), rgba(0,199,154,.22), transparent 70%);
+  mix-blend-mode: screen;
+  background: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 50%), rgba(0,199,154,.34), rgba(0,199,154,.08) 55%, transparent 75%);
+}
+.depth-stage img.depth-spot {
+  height: 100%; mix-blend-mode: screen; filter: brightness(1.9) saturate(2.4) blur(1px);
+  transform: translate3d(calc(var(--tx, 0) * -14px), calc(var(--ty, 0) * -10px), 0) scale(1.06);
+  -webkit-mask-image: radial-gradient(circle 230px at var(--mx, 50%) var(--my, 50%), #000 10%, transparent 100%);
+          mask-image: radial-gradient(circle 230px at var(--mx, 50%) var(--my, 50%), #000 10%, transparent 100%);
+}
+.depth.lit .depth-light { opacity: 1; }
+.depth.lit .depth-spot { opacity: .9; }
+/* Photographs: gentler glow layer than the map, and no rounded frame (the edges fade instead) */
+.depth.photo { border-radius: 0; margin-left: 0; margin-right: 0; }
+.depth.photo .depth-glow { opacity: .22; filter: blur(10px) brightness(1.2); }
+.depth.photo .depth-stage img.depth-spot { filter: brightness(1.5) saturate(1.3); }
+.depth.lit.photo .depth-spot { opacity: .6; }
+.hero-media.depth:hover img { transform: translate3d(calc(var(--tx, 0) * -14px), calc(var(--ty, 0) * -10px), 0) scale(1.06); }
+
+/* Row pictures: tilt towards the pointer, with a glow under it */
+.media:not(.plain) { position: relative; }
+.media:not(.plain)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease; mix-blend-mode: screen;
+  background: radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%), rgba(0,199,154,.3), transparent 70%);
+}
+@media (hover: hover) {
+  .media:not(.plain):hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); transition: transform .12s ease-out, box-shadow .35s ease, border-color .35s ease; }
+  .media:not(.plain):hover::after { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .depth-stage, .depth-base, .depth-glow { transform: none; } }
 
@@ -331,3 +357,13 @@ form.panel { border: 1px solid var(--line); border-radius: 24px; padding: 30px; 
 @keyframes wire-breathe { 50% { stroke: rgba(0,199,154,.4); } }
 @media (hover: hover) { .hero-media:hover .wires { transform: scale(1.02); } }
 @media (prefers-reduced-motion: reduce) { .wire-run, .wire-base { animation: none; } .wire-run { display: none; } }
+/* Photographs fade at straight edges, not in an oval: sides on the picture, top and bottom on its box */
+.depth.photo .depth-stage {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.depth.photo {
+  -webkit-mask-image: linear-gradient(180deg, transparent 3%, #000 20%, #000 76%, transparent 97%);
+          mask-image: linear-gradient(180deg, transparent 3%, #000 20%, #000 76%, transparent 97%);
+}
+.depth.lit.photo .depth-spot { opacity: .35; }

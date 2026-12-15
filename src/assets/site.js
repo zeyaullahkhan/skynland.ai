@@ -170,10 +170,51 @@ if (form) {
   start();
 })();
 
-/* World map depth effect: eases towards the mouse position, and sways slowly on its own when the mouse is still */
+/* Depth effect for large pictures: soft edges, a tilt that eases towards the mouse (or sways slowly on its own),
+   and a glow that follows the pointer and lights up the picture beneath it. Row pictures tilt towards the pointer on hover. */
 (() => {
-  const el = document.querySelector('.depth');
-  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Build the layers for every wide picture that does not have them yet (the home picture with animated wires is left alone).
+  document.querySelectorAll('.bleed, .hero-media').forEach(box => {
+    if (box.classList.contains('depth') || box.querySelector('.wires')) return;
+    const img = box.querySelector('img');
+    if (!img) return;
+    const stage = document.createElement('div');
+    stage.className = 'depth-stage';
+    img.classList.add('depth-base');
+    img.replaceWith(stage);
+    stage.append(img);
+    box.classList.add('depth', 'photo');
+  });
+  const boxes = [...document.querySelectorAll('.depth')];
+  boxes.forEach(box => {
+    const stage = box.querySelector('.depth-stage'), base = stage.querySelector('.depth-base');
+    if (!stage.querySelector('.depth-glow')) {
+      const g = base.cloneNode(); g.className = 'depth-glow'; g.alt = ''; g.setAttribute('aria-hidden', 'true'); stage.append(g);
+    }
+    const spot = base.cloneNode(); spot.className = 'depth-spot'; spot.alt = ''; spot.setAttribute('aria-hidden', 'true'); stage.append(spot);
+    if (!stage.querySelector('.depth-light')) { const l = document.createElement('div'); l.className = 'depth-light'; stage.append(l); }
+    box.addEventListener('mousemove', e => {
+      const r = stage.getBoundingClientRect();
+      box.style.setProperty('--mx', (e.clientX - r.left) / r.width * 100 + '%');
+      box.style.setProperty('--my', (e.clientY - r.top) / r.height * 100 + '%');
+      box.classList.add('lit');
+    });
+    box.addEventListener('mouseleave', () => box.classList.remove('lit'));
+  });
+
+  // Row pictures: tilt towards the pointer and show a glow under it.
+  document.querySelectorAll('.media:not(.plain)').forEach(m => {
+    m.addEventListener('mousemove', e => {
+      const r = m.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      m.style.setProperty('--rx', ((.5 - y) * 7).toFixed(2) + 'deg');
+      m.style.setProperty('--ry', ((x - .5) * 9).toFixed(2) + 'deg');
+      m.style.setProperty('--mx', x * 100 + '%');
+      m.style.setProperty('--my', y * 100 + '%');
+    });
+    m.addEventListener('mouseleave', () => { m.style.setProperty('--rx', '0deg'); m.style.setProperty('--ry', '0deg'); });
+  });
+
+  if (!boxes.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let tx = 0, ty = 0, gx = 0, gy = 0, last = 0;
   window.addEventListener('mousemove', e => {
     gx = e.clientX / window.innerWidth * 2 - 1;
@@ -182,13 +223,15 @@ if (form) {
   }, { passive: true });
   function tick(t) {
     requestAnimationFrame(tick);
-    const r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > window.innerHeight) return;
     let ax = gx, ay = gy;
     if (t - last > 2500) { ax = Math.sin(t / 3800) * .55; ay = Math.cos(t / 5200) * .4; }
     tx += (ax - tx) * .045; ty += (ay - ty) * .045;
-    el.style.setProperty('--tx', tx.toFixed(4));
-    el.style.setProperty('--ty', ty.toFixed(4));
+    for (const el of boxes) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) continue;
+      el.style.setProperty('--tx', tx.toFixed(4));
+      el.style.setProperty('--ty', ty.toFixed(4));
+    }
   }
   requestAnimationFrame(tick);
 })();
