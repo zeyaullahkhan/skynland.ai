@@ -110,14 +110,16 @@ if (form) {
   document.body.prepend(c);
   const ctx = c.getContext('2d');
   const LINK = 150, PULL = 200;
-  let w = 0, h = 0, dpr = 1, pts = [], mouse = null, running = false;
+  let w = 0, h = 0, dpr = 1, pts = [], mouse = null, running = false, fade = 1;
 
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = window.innerWidth; h = window.innerHeight;
     c.width = w * dpr; c.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.max(40, Math.min(170, Math.round(w * h / 8000)));
+    const small = w < 700;
+    fade = small ? .75 : 1;
+    const n = small ? Math.max(26, Math.round(w * h / 10500)) : Math.max(40, Math.min(170, Math.round(w * h / 8000)));
     while (pts.length < n) pts.push({
       x: Math.random() * w, y: Math.random() * h,
       vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28,
@@ -144,7 +146,7 @@ if (form) {
       for (let j = i + 1; j < pts.length; j++) {
         const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d < LINK) {
-          ctx.strokeStyle = 'rgba(0,199,154,' + (.42 * (1 - d / LINK)).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(0,199,154,' + (.42 * fade * (1 - d / LINK)).toFixed(3) + ')';
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
@@ -155,7 +157,7 @@ if (form) {
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
         }
       }
-      ctx.fillStyle = 'rgba(120,235,205,' + a.a + ')';
+      ctx.fillStyle = 'rgba(120,235,205,' + (a.a * fade).toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.2832); ctx.fill();
     }
     requestAnimationFrame(frame);
