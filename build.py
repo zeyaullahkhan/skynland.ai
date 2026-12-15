@@ -4,6 +4,7 @@ Run:  python build.py
 Each file in src/pages is a page body. Its first two lines give the page
 title and description. src/layout.html supplies the header and footer.
 """
+import hashlib
 import re
 import shutil
 from pathlib import Path
@@ -27,6 +28,10 @@ def build() -> None:
 
         html = layout.replace("{{title}}", title).replace("{{desc}}", desc).replace("{{content}}", body)
         html = re.sub(r"\{\{on:(.*?)\}\}", lambda m: "active" if m.group(1) == page.stem else "", html)
+        # A new address for the styles and script each time they change, so browsers do not show a stale copy.
+        for asset in ("assets/site.css", "assets/site.js"):
+            stamp = hashlib.md5((SRC / asset).read_bytes()).hexdigest()[:8]
+            html = html.replace(f'"{asset}"', f'"{asset}?v={stamp}"')
         (DIST / page.name).write_text(html, encoding="utf-8")
         print("built", page.name)
 

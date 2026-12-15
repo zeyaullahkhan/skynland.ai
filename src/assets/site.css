@@ -244,3 +244,51 @@ form.panel { border: 1px solid var(--line); border-radius: 24px; padding: 30px; 
   .brand img { height: 34px; }
   .stat b { font-size: 2.8rem; }
 }
+
+/* Hover effects (mouse devices only) */
+.btn, .nav-links a, .media, .media img, .pic, .pic img, .pic h3, .col, .col h3, .stat, .stat b, .pipe, .pipe h3,
+.chip, .compare td, .site-footer a, .contact-line a, .readout, .brand img, .hero-media img, .field input, .field textarea, .field select {
+  transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease, color .25s ease, background-color .25s ease, filter .35s ease;
+}
+@media (hover: hover) {
+  /* Buttons: teal glow */
+  .btn-primary:hover { background: var(--mint); box-shadow: 0 0 0 1px rgba(0,199,154,.5), 0 10px 34px -6px rgba(0,199,154,.55); }
+  .btn-ghost:hover { background: #12302a; box-shadow: inset 0 0 0 1px rgba(0,199,154,.55), 0 10px 30px -10px rgba(0,199,154,.4); }
+
+  /* Menu: underline grows from the centre */
+  .nav-links a:not(.btn)::before {
+    content: ""; position: absolute; left: 50%; right: 50%; bottom: 2px; height: 1px; background: var(--teal);
+    transition: left .3s ease, right .3s ease;
+  }
+  .nav-links a:not(.btn):hover::before { left: 0; right: 0; }
+  .brand:hover img { filter: drop-shadow(0 0 10px rgba(0,199,154,.55)); }
+
+  /* Product pictures: lift, teal edge and a slow zoom */
+  .media:not(.plain):hover { border-color: rgba(0,199,154,.55); box-shadow: 0 0 0 1px rgba(0,199,154,.25), 0 24px 60px -24px rgba(0,199,154,.45); transform: translateY(-4px); }
+  .media:not(.plain):hover img { transform: scale(1.035); }
+  .hero-media:hover img { transform: scale(1.02); }
+  .hero-media img { transition-duration: 1.2s; }
+
+  /* Picture cards */
+  .pic:hover { transform: translateY(-5px); }
+  .pic:hover img { filter: saturate(1.1) brightness(1.08); box-shadow: 0 0 0 1px rgba(0,199,154,.5), 0 22px 50px -22px rgba(0,199,154,.5); }
+  .pic:hover h3 { color: var(--mint); }
+
+  /* Text columns, pipeline and statistics: the rule lights up */
+  .col:hover, .pipe:hover, .stat:hover { border-top-color: var(--teal); transform: translateY(-3px); }
+  .col:hover h3, .pipe:hover h3 { color: var(--mint); }
+  .stat:hover b { color: var(--mint); text-shadow: 0 0 28px rgba(0,199,154,.45); }
+
+  /* Small parts */
+  .chip:hover { border-color: var(--teal); color: #fff; background: rgba(0,199,154,.12); transform: translateY(-2px); }
+  .compare tbody tr:hover td { background: rgba(255,255,255,.035); color: #dfe7e4; }
+  .compare tbody tr:hover td.us { background: rgba(0,199,154,.14); color: #fff; }
+  .site-footer a:hover, .contact-line a:hover { color: var(--mint); }
+  .readout:hover { background: rgba(0,199,154,.14); }
+  .windcard { transition: border-color .35s ease, box-shadow .35s ease; }
+  .windcard:hover { border-color: rgba(0,199,154,.5); box-shadow: 0 24px 70px -28px rgba(0,199,154,.5); }
+  .field input:hover, .field textarea:hover, .field select:hover { border-color: rgba(0,199,154,.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media:hover, .media:hover img, .hero-media:hover img, .pic:hover, .col:hover, .pipe:hover, .stat:hover, .chip:hover, .btn:hover { transform: none !important; }
+}
