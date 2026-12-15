@@ -169,3 +169,26 @@ if (form) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else start(); });
   start();
 })();
+
+/* World map depth effect: eases towards the mouse position, and sways slowly on its own when the mouse is still */
+(() => {
+  const el = document.querySelector('.depth');
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let tx = 0, ty = 0, gx = 0, gy = 0, last = 0;
+  window.addEventListener('mousemove', e => {
+    gx = e.clientX / window.innerWidth * 2 - 1;
+    gy = e.clientY / window.innerHeight * 2 - 1;
+    last = performance.now();
+  }, { passive: true });
+  function tick(t) {
+    requestAnimationFrame(tick);
+    const r = el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    let ax = gx, ay = gy;
+    if (t - last > 2500) { ax = Math.sin(t / 3800) * .55; ay = Math.cos(t / 5200) * .4; }
+    tx += (ax - tx) * .045; ty += (ay - ty) * .045;
+    el.style.setProperty('--tx', tx.toFixed(4));
+    el.style.setProperty('--ty', ty.toFixed(4));
+  }
+  requestAnimationFrame(tick);
+})();
