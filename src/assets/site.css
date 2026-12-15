@@ -317,16 +317,16 @@ form.panel { border: 1px solid var(--line); border-radius: 24px; padding: 30px; 
 .depth-light, .depth-spot { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .45s ease; }
 .depth-light {
   mix-blend-mode: screen;
-  background: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 50%), rgba(0,199,154,.34), rgba(0,199,154,.08) 55%, transparent 75%);
+  background: radial-gradient(circle 46px at var(--mx, 50%) var(--my, 50%), rgba(110,235,50,.7), rgba(110,235,50,.22) 50%, transparent 100%);
 }
 .depth-stage img.depth-spot {
-  height: 100%; mix-blend-mode: screen; filter: brightness(1.9) saturate(2.4) blur(1px);
+  height: 100%; mix-blend-mode: screen; filter: brightness(1.35) saturate(3.2);
   transform: translate3d(calc(var(--tx, 0) * -14px), calc(var(--ty, 0) * -10px), 0) scale(1.06);
-  -webkit-mask-image: radial-gradient(circle 230px at var(--mx, 50%) var(--my, 50%), #000 10%, transparent 100%);
-          mask-image: radial-gradient(circle 230px at var(--mx, 50%) var(--my, 50%), #000 10%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle 52px at var(--mx, 50%) var(--my, 50%), #000 25%, transparent 100%);
+          mask-image: radial-gradient(circle 52px at var(--mx, 50%) var(--my, 50%), #000 25%, transparent 100%);
 }
 .depth.lit .depth-light { opacity: 1; }
-.depth.lit .depth-spot { opacity: .9; }
+.depth.lit .depth-spot { opacity: .5; }
 /* Photographs: gentler glow layer than the map, and no rounded frame (the edges fade instead) */
 .depth.photo { border-radius: 0; margin-left: 0; margin-right: 0; }
 .depth.photo .depth-glow { opacity: .22; filter: blur(10px) brightness(1.2); }
@@ -367,3 +367,26 @@ form.panel { border: 1px solid var(--line); border-radius: 24px; padding: 30px; 
           mask-image: linear-gradient(180deg, transparent 3%, #000 20%, #000 76%, transparent 97%);
 }
 .depth.lit.photo .depth-spot { opacity: .35; }
+
+/* Heat-balance panel: everything that moves glows, like current in a live conductor */
+.heat { overflow: visible; }
+.heat .heatin { filter: drop-shadow(0 0 4px rgba(255,170,50,.95)) drop-shadow(0 0 10px rgba(255,150,30,.6)); }
+.heat .cool { filter: drop-shadow(0 0 4px rgba(70,230,185,.95)) drop-shadow(0 0 10px rgba(0,199,154,.6)); }
+.heat .conv { stroke: #7df3d2; stroke-width: 2.4; }
+.heat .glow { filter: drop-shadow(0 0 5px rgba(255,170,50,.9)) drop-shadow(0 0 14px rgba(255,140,20,.7)); animation: ring-pulse 1.8s ease-in-out infinite; transform-origin: 300px 135px; }
+.heat .strands { filter: drop-shadow(0 0 3px rgba(120,245,210,.9)); animation: strand-pulse 1.8s ease-in-out infinite; }
+.heat .amp { fill: none; stroke: #eafff8; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 9 91; stroke-dashoffset: 9;
+  filter: drop-shadow(0 0 4px #7df3d2) drop-shadow(0 0 10px rgba(0,199,154,.9)); animation: amp-run 1.8s linear infinite; }
+.heat .amp.core { stroke: #ffd591; stroke-width: 3; stroke-dasharray: 14 86; stroke-dashoffset: 14; opacity: .85;
+  filter: drop-shadow(0 0 5px #ffb347) drop-shadow(0 0 14px rgba(255,150,30,.9)); }
+@keyframes amp-run { to { stroke-dashoffset: -91; } }
+@keyframes ring-pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.07); } }
+@keyframes strand-pulse { 50% { stroke: #eafff8; filter: drop-shadow(0 0 6px rgba(120,245,210,1)) drop-shadow(0 0 12px rgba(0,199,154,.8)); } }
+.capbar { overflow: visible; }
+.capbar i { position: relative; overflow: hidden; box-shadow: 0 0 10px rgba(0,199,154,.85), 0 0 26px rgba(0,199,154,.5); }
+.capbar i::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); animation: bar-shine 2s linear infinite; }
+@keyframes bar-shine { to { left: 110%; } }
+#cap-v { text-shadow: 0 0 18px rgba(0,199,154,.75), 0 0 40px rgba(0,199,154,.4); }
+.readout b { text-shadow: 0 0 14px rgba(0,199,154,.45); }
+@media (prefers-reduced-motion: reduce) { .heat .amp { display: none; } .heat .glow, .heat .strands, .capbar i::after { animation: none; } }
