@@ -319,3 +319,15 @@ form.panel { border: 1px solid var(--line); border-radius: 24px; padding: 30px; 
   background: radial-gradient(circle 340px at calc(50% + var(--tx, 0) * 50%) calc(50% + var(--ty, 0) * 50%), rgba(0,199,154,.22), transparent 70%);
 }
 @media (prefers-reduced-motion: reduce) { .depth-stage, .depth-base, .depth-glow { transform: none; } }
+
+/* Home picture: glowing pulses running along the wires */
+.hero-media .wires { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; transition: transform 1.2s ease; }
+.wires path { fill: none; stroke-linecap: round; }
+.wire-base { stroke: rgba(0,199,154,.16); stroke-width: 2; animation: wire-breathe 4s ease-in-out infinite; }
+.wire-run { stroke: #9ff5de; stroke-width: 3.2; stroke-dasharray: 110 890; stroke-dashoffset: 110; animation: wire-run 4s linear infinite; }
+.wire-run.thin { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 45 955; stroke-dashoffset: 45; opacity: .9; }
+.wire-run.left { stroke-width: 2; stroke-dasharray: 160 840; stroke-dashoffset: 160; opacity: .8; }
+@keyframes wire-run { to { stroke-dashoffset: -890; } }
+@keyframes wire-breathe { 50% { stroke: rgba(0,199,154,.4); } }
+@media (hover: hover) { .hero-media:hover .wires { transform: scale(1.02); } }
+@media (prefers-reduced-motion: reduce) { .wire-run, .wire-base { animation: none; } .wire-run { display: none; } }
