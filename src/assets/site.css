@@ -369,7 +369,6 @@ form.panel { border: 1px solid var(--line); border-radius: 24px; padding: 30px; 
 .depth.lit.photo .depth-spot { opacity: .35; }
 
 /* Heat-balance panel: everything that moves glows, like current in a live conductor */
-.heat { overflow: visible; }
 .heat .heatin { filter: drop-shadow(0 0 4px rgba(255,170,50,.95)) drop-shadow(0 0 10px rgba(255,150,30,.6)); }
 .heat .cool { filter: drop-shadow(0 0 4px rgba(70,230,185,.95)) drop-shadow(0 0 10px rgba(0,199,154,.6)); }
 .heat .conv { stroke: #7df3d2; stroke-width: 2.4; }
