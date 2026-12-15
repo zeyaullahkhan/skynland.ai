@@ -70,21 +70,33 @@ if (wind) {
   requestAnimationFrame(update);
 }
 
-// Contact form: opens the visitor's mail program with the message filled in.
+// Contact form: sends the request through Web3Forms, then forwards to the thank-you page.
+// Until a Web3Forms access key is set in contact.html, it opens the visitor's mail program instead.
 const form = document.getElementById('contact-form');
 if (form) {
-  form.addEventListener('submit', e => {
+  const status = document.getElementById('form-status');
+  const button = form.querySelector('button[type=submit]');
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const d = new FormData(form);
-    const body = [
-      'Name: ' + d.get('name'),
-      'Organisation: ' + d.get('org'),
-      'Email: ' + d.get('email'),
-      'Interest: ' + d.get('interest'),
-      '',
-      d.get('message')
-    ].join('\n');
-    window.location.href = 'mailto:info@skynland.ai?subject=' +
-      encodeURIComponent('Dynamic Line Ratings enquiry') + '&body=' + encodeURIComponent(body);
+    const key = d.get('access_key') || '';
+    if (!key || key.startsWith('YOUR_')) {
+      const body = ['Name: ' + d.get('name'), 'Organisation: ' + d.get('org'), 'Email: ' + d.get('email'),
+        'Interest: ' + d.get('interest'), '', d.get('message')].join('\n');
+      window.location.href = 'mailto:info@skynland.ai?subject=' +
+        encodeURIComponent('Dynamic Line Ratings enquiry') + '&body=' + encodeURIComponent(body);
+      return;
+    }
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: d });
+      const out = await res.json();
+      if (!res.ok || !out.success) throw new Error(out.message || 'not sent');
+      window.location.href = form.dataset.thanks;
+    } catch (err) {
+      status.textContent = 'Sorry, the message could not be sent. Please email info@skynland.ai.';
+      button.disabled = false;
+    }
   });
 }

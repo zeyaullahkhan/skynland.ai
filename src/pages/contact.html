@@ -14,7 +14,12 @@
       <div class="contact-line"><div class="eyebrow" style="margin-bottom:6px">Phone</div><a href="tel:+912240553333">022 4055 3333</a></div>
       <div class="contact-line"><div class="eyebrow" style="margin-bottom:6px">Email</div><a href="mailto:info@skynland.ai">info@skynland.ai</a></div>
     </div>
-    <form id="contact-form" class="panel">
+    <form id="contact-form" class="panel" action="https://api.web3forms.com/submit" method="POST" data-thanks="thanks.html">
+      <!-- Web3Forms access key (public by design) -->
+      <input type="hidden" name="access_key" value="31269ff4-b910-4f5e-880e-0e297ff19b3e">
+      <input type="hidden" name="subject" value="New demo request from skynland.ai">
+      <input type="hidden" name="from_name" value="Sky N Land website">
+      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
       <div class="two">
         <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name"></div>
         <div class="field"><label for="org">Organisation</label><input id="org" name="org" autocomplete="organization"></div>
@@ -30,7 +35,7 @@
       </div>
       <div class="field"><label for="message">Message</label><textarea id="message" name="message" rows="5" required></textarea></div>
       <button class="btn btn-primary" type="submit">Send message</button>
-      <p class="note" style="margin:14px 0 0">This opens your email program with the message filled in, addressed to info@skynland.ai.</p>
+      <p id="form-status" class="note" role="status" style="margin:14px 0 0"></p>
     </form>
   </div>
 </section>
